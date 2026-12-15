@@ -1,0 +1,19 @@
+---
+description: Security review
+alwaysApply: true
+---
+
+# Security Review Checklist
+
+Check every change for:
+
+- **SQL Injection** — no raw string-concatenated queries; use parameter binding / Eloquent / Query Builder.
+- **XSS** — escape/encode any output rendered as HTML; never trust unsanitized user input in views or API responses.
+- **IDOR** — always verify the authenticated user/company owns or is authorized to access the requested resource (respect `CompanyScope`), don't rely solely on a guessable ID.
+- **CSRF** — state-changing requests must go through Laravel's CSRF protection or authenticated API tokens (Sanctum); don't disable middleware casually.
+- **Authentication** — verify routes/endpoints are behind the correct auth guard (`auth:sanctum`, etc.) and sessions/tokens are validated.
+- **Authorization** — enforce role/permission checks (`AdminMiddleware`, `CanDeleteMiddleware`, policies) on every action, not just at the UI layer.
+- **File Upload Validation** — validate MIME type, extension, and size for any upload (e.g. Excel imports); store outside publicly executable paths and never trust the client-provided filename.
+- **OWASP Top 10** — sanity-check changes against the current OWASP Top 10 categories before merging.
+
+If a change touches auth, permissions, file uploads, or raw queries, flag it explicitly and explain how each risk above was mitigated.

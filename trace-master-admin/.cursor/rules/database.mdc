@@ -1,0 +1,30 @@
+---
+description: Database standards
+globs: "**/*.php"
+alwaysApply: false
+---
+
+# Database Standards
+
+Whenever a change touches the database:
+
+- **Create a migration** — never alter schema manually; every column/index/table change gets a migration file in `database/migrations`.
+- **Add indexes if needed** — index foreign keys and columns used in `WHERE`, `JOIN`, or `ORDER BY` clauses (e.g. `company_id`, status/lookup columns), especially on frequently queried tables like `wip_labels`, `production_plannings`.
+- **Avoid N+1 queries** — eager-load relationships with `with()`/`load()` instead of lazy-loading in loops; check new list/report endpoints for repeated per-row queries.
+- **Use transactions** — wrap multi-step writes (e.g. creating a record plus related rows) in `DB::transaction()` so partial failures roll back cleanly.
+
+## Example
+
+```php
+// ❌ BAD — N+1: triggers a query per label inside the loop
+$labels = WipLabel::all();
+foreach ($labels as $label) {
+    echo $label->stageHistory->count();
+}
+
+// ✅ GOOD — eager load the relationship up front
+$labels = WipLabel::with('stageHistory')->get();
+foreach ($labels as $label) {
+    echo $label->stageHistory->count();
+}
+```

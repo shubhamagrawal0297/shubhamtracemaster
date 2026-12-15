@@ -1,0 +1,66 @@
+---
+description: Always add author comments when creating or modifying files
+alwaysApply: true
+---
+
+# File Change Comment Convention
+
+**Author:** Kiran-Designx  
+**Applies to:** Every file creation or modification in this project.
+
+## New File
+
+Add a comment block at the very top of every new file:
+
+```php
+// ============================================================
+// Author      : Kiran-Designx
+// Date        : YYYY-MM-DD
+// Description : <What this file does and why it exists>
+// ============================================================
+```
+
+For JS/JSX/TS/TSX files use `//` or `/* */` style. For PHP use `//` or `/** */`.
+
+## Existing File — When Making a Change
+
+Add a comment directly above the changed function, block, or section:
+
+```php
+// [Kiran-Designx | YYYY-MM-DD] <Short description of what was changed and what issue/bug it resolves>
+```
+
+### Examples
+
+**New PHP file:**
+```php
+// ============================================================
+// Author      : Kiran-Designx
+// Date        : 2026-06-25
+// Description : Service to handle customer label blocking and
+//               unblocking with audit trail support.
+// ============================================================
+```
+
+**Existing file change:**
+```php
+// [Kiran-Designx | 2026-06-25] Added journey guard to block prior-label scan if MRP print stage is incomplete
+$earliestIncompleteStage = $this->wipLabelJourneyService->...
+```
+
+**New JS/JSX file:**
+```js
+// ============================================================
+// Author      : Kiran
+// Date        : 2026-06-25
+// Description : Quality block customer serial page — handles
+//               blocking and unblocking of customer label serials.
+// ============================================================
+```
+
+## Rules
+
+- Always use today's actual date in `YYYY-MM-DD` format.
+- Keep change comments concise (one line is enough).
+- Do NOT add comments that just narrate what the code does — only add the author/date/purpose header.
+- Place the new-file header before any `<?php` tag? No — place it **after** `<?php` on line 2 for PHP files.

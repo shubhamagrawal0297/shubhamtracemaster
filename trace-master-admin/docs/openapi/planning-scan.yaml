@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: Planning Scan API
+  version: 1.0.0
+  description: API contracts for production planning scan flow.
+paths:
+  /api/v1/planning-scan/summary/{production_planning_id}:
+    get:
+      summary: Get planning scan summary
+      parameters:
+        - in: path
+          name: production_planning_id
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: model_stage_id
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: wip_code
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            default: 5
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Planning scan summary fetched successfully
+          content:
+            application/json:
+              example:
+                status: success
+                message: Planning scan summary fetched successfully
+                data:
+                  production_planning_id: 6
+                  active_stage:
+                    stage_id: 24
+                    model_stage_id: 19
+                    name: HVIR
+        "422":
+          description: Validation failed
+        "404":
+          description: Planning or stage not found
+        "500":
+          description: Server error
+  /api/v1/planning-scan/station-checks/{production_planning_id}:
+    get:
+      summary: Get station checks for a stage
+      parameters:
+        - in: path
+          name: production_planning_id
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: model_stage_id
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: wip_code
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Station checks fetched successfully
+        "422":
+          description: Validation failed
+        "404":
+          description: Stage config or WIP label not found
+        "500":
+          description: Server error
+  /api/v1/planning-scan/wip-labels/{production_planning_id}:
+    get:
+      summary: List WIP labels
+      parameters:
+        - in: path
+          name: production_planning_id
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: WIP labels fetched successfully
+        "422":
+          description: Validation failed
+        "500":
+          description: Server error
+  /api/v1/planning-scan/stage-checks:
+    post:
+      summary: Validate stage and generate WIP labels for WIP stage
+      requestBody:
+        required: true
+      responses:
+        "200":
+          description: WIP generated successfully
+        "422":
+          description: Validation failed
+        "404":
+          description: Production planning not found
+        "500":
+          description: Server error
+  /api/v1/planning-scan/print-action:
+    post:
+      summary: Update print/reprint status for WIP label (action derived server-side from print checklist status)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - wip_label_id
+                - model_stage_id
+              properties:
+                wip_label_id:
+                  type: integer
+                model_stage_id:
+                  type: integer
+                status:
+                  type: string
+                  enum: [success, failed]
+                  description: Optional; defaults to success when omitted
+                reason:
+                  type: string
+                  maxLength: 500
+                  description: Optional failure reason
+            example:
+              wip_label_id: 728
+              model_stage_id: 19
+              status: success
+      responses:
+        "200":
+          description: Print status updated successfully
+        "422":
+          description: Validation failed
+        "404":
+          description: WIP label not found
+        "500":
+          description: Server error
+components:
+  schemas:
+    ErrorEnvelope:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+        errors:
+          type: object

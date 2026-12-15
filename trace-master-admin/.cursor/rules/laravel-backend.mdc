@@ -1,0 +1,43 @@
+---
+description: Laravel backend standards
+globs: "**/*.php"
+alwaysApply: false
+---
+
+# Laravel Backend Standards
+
+## Use
+
+- **Repository Pattern** — data access goes through `app/Repositories`, not directly in controllers or services.
+- **Service Layer** — business logic lives in `app/Services`; controllers stay thin and only orchestrate requests/responses.
+- **Transactions** — wrap multi-step writes in `DB::transaction()` so partial failures can't corrupt data.
+- **SoftDeletes** — use the `SoftDeletes` trait instead of hard-deleting records.
+- **Company Scope** — respect `CompanyScope` (and other tenant/archive scopes) on every query; never bypass with `withoutGlobalScopes()` unless explicitly required and justified.
+
+## Never
+
+- Put business logic in controllers.
+- Write raw SQL unless necessary — prefer Eloquent / Query Builder.
+
+## Example
+
+```php
+// ❌ BAD — validation, persistence, and business logic all inline in the controller
+public function store(Request $request)
+{
+    $request->validate(['part_id' => 'required|exists:parts,id']);
+
+    $order = DB::table('dispatch_sales_orders')->insertGetId([...]);
+    // ...business logic mixed in here...
+
+    return response()->json($order);
+}
+
+// ✅ GOOD — thin controller delegating to FormRequest + Service
+public function store(StoreDispatchSalesOrderRequest $request)
+{
+    $order = $this->dispatchSalesOrderService->create($request->validated());
+
+    return response()->json($order, 201);
+}
+```
